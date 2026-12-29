@@ -8,11 +8,17 @@ This repository presents results and selected implementation details from my per
 
 Real-time atmospheric scattering, aerial perspective, multiple scattering and sky ambient lighting using precomputed lookup tables and spherical harmonics.
 
-[![Atmospheric rendering at sunset](AtmosphericRendering/Screenshots/Sunset.png)](AtmosphericRendering/README.md)
+<a href="AtmosphericRendering/README.md">
+  <img src="AtmosphericRendering/Screenshots/Sunset.png" alt="Atmospheric Rendering" width="600">
+</a>
 
-## Global Illumination
+## [Diffuse Global Illumination](GlobalIllumination/README.md)
 
 Experimental real-time diffuse global illumination using screen-space radiance probes, hardware-accelerated ray tracing and spherical harmonics.
+
+<a href="GlobalIllumination/README.md">
+  <img src="GlobalIllumination/Screenshots/GlobalIllumination_ScreenProbes_TAA.png" alt="Diffuse Global Illumination" width="600">
+</a>
 
 ## Framework
 
