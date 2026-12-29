@@ -1,3 +1,6 @@
+// Based on the atmospheric rendering approach described in:
+// Sébastien Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique", EGSR 2020.
+
 #include "AtmosphereCommon.hlsl"
 
 #ifdef TRANSMITTANCE_LUT

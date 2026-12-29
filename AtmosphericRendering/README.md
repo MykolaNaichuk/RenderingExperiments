@@ -11,9 +11,29 @@ Selected implementation files are provided for reference. The project is not int
 - [HLSL Shaders](Shaders/)
 - [C++ Source](Source/)
 
-## Sun Elevation
+## Table of Contents
 
-The following images demonstrate changes in atmospheric scattering, aerial perspective and terrain illumination at different sun elevations, with a fixed camera position and sun azimuth. Watch the distant ridges lose contrast as the Sun approaches the horizon. At twilight, the solar disk is hidden, but a narrow band of sky still glows above the valley.
+- [Visual Results](#visual-results)
+  - [Sun Elevation](#sun-elevation)
+  - [Aerial Perspective](#aerial-perspective)
+  - [Multiple Scattering](#multiple-scattering)
+  - [Sky Ambient Lighting](#sky-ambient-lighting)
+  - [High-Altitude Rendering](#high-altitude-rendering)
+- [Implementation Details](#implementation-details)
+  - [Transmittance LUT](#transmittance-lut)
+  - [Multiple Scattering LUT](#multiple-scattering-lut)
+  - [Sky View LUT](#sky-view-lut)
+  - [Sky and Sun Disk Rendering](#sky-and-sun-disk-rendering)
+  - [Aerial Perspective](#aerial-perspective-1)
+  - [Sky Ambient Lighting](#sky-ambient-lighting-1)
+- [GPU Performance](#gpu-performance)
+- [References](#references)
+
+## Visual Results
+
+### Sun Elevation
+
+The following images demonstrate how atmospheric scattering, aerial perspective and terrain illumination change with sun elevation. The camera position and sun azimuth remain fixed. You can see how distant mountain ridges gradually lose contrast as the sun approaches the horizon. Even after the sun drops below the horizon, the atmosphere remains illuminated.
 
 | Afternoon (45°) | Golden hour (10°) |
 | :---: | :---: |
@@ -21,7 +41,7 @@ The following images demonstrate changes in atmospheric scattering, aerial persp
 | **Sunset (2°)** | **Twilight (−2°)** |
 | ![Low Sun and amber haze between mountain ridges](Screenshots/Sunset.png) | ![Mountain silhouettes against a red horizon after the Sun disappears](Screenshots/Twilight.png) |
 
-## Aerial Perspective
+### Aerial Perspective
 
 Aerial perspective describes how the appearance of distant objects changes as light travels through the atmosphere. As the distance increases, objects gradually lose contrast and take on the color of the surrounding atmosphere.
 
@@ -29,9 +49,9 @@ Aerial perspective describes how the appearance of distant objects changes as li
 |:---:|:---:|
 | ![](Screenshots/AerialPerspectiveOff.png) | ![](Screenshots/AerialPerspectiveOn.png) |
 
-## Multiple Scattering
+### Multiple Scattering
 
-Multiple scattering accounts for light that has been scattered more than once in the atmosphere. It affects both the brightness and color of the sky, as well as the appearance of distant terrain.
+Multiple scattering accounts for light that has been scattered more than once in the atmosphere. It affects both the brightness and color of the sky, as well as the appearance of distant terrain. To better understand its contribution, I added a debug mode to visualise multiple scattering in isolation.
 
 <table>
   <tr>
@@ -53,17 +73,19 @@ Multiple scattering accounts for light that has been scattered more than once in
   </tr>
 </table>
 
-## Sky Ambient Lighting
+### Sky Ambient Lighting
 
-Light scattered by the atmosphere also contributes to the illumination of the terrain, particularly in areas that do not receive direct sunlight.
+With direct sunlight alone, large portions of the terrain remain almost completely dark. To account for the contribution of light scattered by the atmosphere, I implemented diffuse sky lighting using spherical harmonics. The difference is particularly noticeable on the shaded slopes of the valley.
 
 | Sky Ambient Lighting Disabled | Sky Ambient Lighting Enabled |
 |:---:|:---:|
 | ![](Screenshots/SkyAmbientLightingOff.png) | ![](Screenshots/SkyAmbientLightingOn.png) |
 
-## High-Altitude Rendering
+### High-Altitude Rendering
 
-As the camera moves higher through the atmosphere, the sky becomes darker and the scattering of sunlight becomes increasingly concentrated around the horizon.
+I also experimented with moving the camera to higher altitudes to see how the appearance of the atmosphere changes. As the camera moves higher, the sky becomes darker and atmospheric scattering becomes increasingly concentrated around the horizon.
+
+Testing at higher altitudes also revealed some limitations of my initial Sky View LUT parameterization, which I discuss in Horizon-Focused Parameterization.
 
 | 25 km | 50 km |
 |:---:|:---:|
@@ -147,7 +169,7 @@ Increasing the LUT height to 216 texels further reduced the remaining banding, w
 
 The sky is rendered using a full-screen triangle. For each pixel, the world-space view direction is reconstructed and used to sample the Sky View LUT.
 
-The sun disk is rendered analytically by comparing the angle between the view direction and the sun direction against the sun's angular radius. Rendering the sun disk separately avoids the resolution limitations of the Sky View LUT.
+I render the sun disk separately from the Sky View LUT because its angular size is too small to be accurately represented at the LUT's resolution. Instead, the disk is evaluated analytically by comparing the angle between the view direction and the sun direction against the sun's angular radius.
 
 Assuming uniform radiance across the sun disk, solar radiance is computed from the solar irradiance and the projected solid angle of the disk:
 
@@ -181,7 +203,7 @@ $$
 L_{\mathrm{final}} = L_{\mathrm{surface}} \cdot T + L_{\mathrm{inscattering}}
 $$
 
-Where:
+where:
 
 - $L_{\mathrm{surface}}$ is the outgoing radiance from the terrain surface.
 - $T$ is the atmospheric transmittance.
@@ -201,8 +223,12 @@ The following comparison shows the original sky radiance distribution and its re
 
 <table>
   <tr>
-    <th width="50%">Sky View LUT</th>
-    <th width="50%">Reconstructed Sky Radiance (SH)</th>
+    <th width="50%">
+      <div align="center">Sky View LUT</div>
+    </th>
+    <th width="50%">
+      <div align="center">Reconstructed Sky Radiance (SH)</div>
+    </th>
   </tr>
   <tr>
     <td align="center">
@@ -216,7 +242,7 @@ The following comparison shows the original sky radiance distribution and its re
 
 The SH reconstruction preserves the broad directional variations in sky radiance but smooths out finer details, such as the concentrated forward scattering around the sun and the sharp transition at the horizon.
 
-This low-frequency representation is used to evaluate diffuse sky irradiance on the terrain.
+I experimented with increasing the number of samples used to generate the sky ambient probe from 64 to 128 and 256. Increasing the sample count from 128 to 256 produced little visible improvement in the reconstructed sky radiance.
 
 ## GPU Performance
 
@@ -224,7 +250,7 @@ GPU timings were measured on an NVIDIA GeForce RTX 3080 at 1920 × 1080, using a
 
 All atmospheric rendering features were enabled. The timings below represent average GPU execution times over multiple frames with a stationary camera.
 
-| Rendering Pass | GPU Time (ms) |
+| Render Pass | GPU Time (ms) |
 |---|---:|
 | Transmittance LUT | 0.028 |
 | Multiple Scattering LUT | 0.449 |
@@ -236,7 +262,9 @@ All atmospheric rendering features were enabled. The timings below represent ave
 
 The timings exclude terrain rendering and tone mapping, as well as the cost of applying aerial perspective and evaluating sky ambient lighting within the terrain shader.
 
-The Transmittance and Multiple Scattering LUTs are currently regenerated every frame for simplicity. Both could be cached and updated only when the relevant atmospheric parameters change. Excluding these two passes, the remaining atmospheric rendering passes take approximately 0.084 ms per frame.
+Generating the Multiple Scattering LUT accounts for approximately 80% of the measured GPU cost. For simplicity, I currently regenerate both the Transmittance and Multiple Scattering LUTs every frame, even though neither depends on the camera position or orientation.
+
+One straightforward optimisation would be to cache both LUTs and regenerate them only when the relevant atmospheric parameters change. Excluding these two passes, the remaining atmospheric rendering passes take approximately 0.084 ms per frame.
 
 ## References
 
