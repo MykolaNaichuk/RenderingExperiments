@@ -28,21 +28,21 @@ The [Source](Source/) folder contains selected C++ files from the rendering fram
 
 ## Shader Resource Binding
 
-I use a bindless resource binding model based on direct descriptor heap indexing introduced in Shader Model 6.6. This allows shaders to access resources and samplers directly through `ResourceDescriptorHeap` and `SamplerDescriptorHeap`, without requiring descriptor tables in the root signature.
+I use bindless resource access through direct descriptor heap indexing introduced in Shader Model 6.6. This allows shaders to access resources and samplers directly through `ResourceDescriptorHeap` and `SamplerDescriptorHeap`, without requiring descriptor tables in the root signature.
 
-Descriptor indices are passed from C++ as constants. This simplifies resource binding and allows me to use two predefined root signatures, one for graphics and one for compute.
+Descriptor indices are passed from C++ as constants. This simplifies resource binding and allows to use two predefined root signatures, one for graphics and one for compute.
 
-Both root signatures share the same layout consisting of seven root parameters.
+Both root signatures share the same layout consisting of seven root parameters: one set of 32-bit root constants and six root descriptors.
 
-| Root Parameter | HLSL Binding | Description |
-|:---:|:---:|:---|
-| 0 | `b0, space0` | Up to eight 32-bit root constants (`Pass32BitConstants`) |
-| 1 | `b0, space1` | Frame constant buffer (`FrameConstants`) |
-| 2 | `b1, space1` | Pass constant buffer (`PassConstants`) |
-| 3 | `t0, space2` | Shader resource view |
-| 4 | `t1, space2` | Shader resource view |
-| 5 | `t2, space2` | Shader resource view |
-| 6 | `u0, space3` | Unordered access view |
+| Root Parameter | Parameter Type | HLSL Binding | Description |
+|:---:|:---|:---:|:---|
+| 0 | 32-bit Root Constants | `b0, space0` | Up to eight 32-bit values (`Pass32BitConstants`) |
+| 1 | Root CBV | `b0, space1` | Frame constants (`FrameConstants`) |
+| 2 | Root CBV | `b1, space1` | Pass constants (`PassConstants`) |
+| 3 | Root SRV | `t0, space2` | Shader resource view |
+| 4 | Root SRV | `t1, space2` | Shader resource view |
+| 5 | Root SRV | `t2, space2` | Shader resource view |
+| 6 | Root UAV | `u0, space3` | Unordered access view |
 
 `FrameConstants` contains data shared across multiple render passes within a frame, such as camera and lighting parameters.
 
