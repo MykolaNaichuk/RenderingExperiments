@@ -20,6 +20,6 @@ Experimental real-time diffuse global illumination using screen-space radiance p
   <img src="GlobalIllumination/Screenshots/GlobalIllumination_ScreenProbes_TAA.png" alt="Diffuse Global Illumination" width="600">
 </a>
 
-## Framework
+## [Rendering Framework](RenderingFramework/README.md)
 
-A custom Direct3D 12 rendering framework shared between the projects, including a render graph, GPU resource management and graphics debugging utilities.
+A custom Direct3D 12 rendering framework shared between the projects, including a render graph, GPU resource management and graphics utilities.
