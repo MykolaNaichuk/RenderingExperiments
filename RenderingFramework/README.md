@@ -28,10 +28,9 @@ The [Source](Source/) folder contains selected C++ files from the rendering fram
 
 ## Shader Resource Binding
 
-I use the bindless resource binding model available in Shader Model 6.6, which allows shaders to access resources and samplers directly through
-`ResourceDescriptorHeap` and `SamplerDescriptorHeap`.
+I use a bindless resource binding model based on direct descriptor heap indexing introduced in Shader Model 6.6. This allows shaders to access resources and samplers directly through `ResourceDescriptorHeap` and `SamplerDescriptorHeap`, without requiring descriptor tables in the root signature.
 
-Instead of explicitly binding individual resources to shader registers, I pass their descriptor indices from C++ as constants. This simplifies resource binding and allows me to use two predefined root signatures, one for graphics and one for compute.
+Descriptor indices are passed from C++ as constants. This simplifies resource binding and allows me to use two predefined root signatures, one for graphics and one for compute.
 
 Both root signatures share the same layout consisting of seven root parameters.
 
